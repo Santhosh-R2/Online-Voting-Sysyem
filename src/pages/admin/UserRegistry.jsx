@@ -98,7 +98,17 @@ const UserRegistry = () => {
                     {user._id.slice(-8).toUpperCase()}
                   </td>
                   <td className="cell-citizen">
-                    <div className="citizen-avatar">{getInitials(user.name)}</div>
+                    <div className="citizen-avatar" style={{ overflow: 'hidden', background: user.profileImage ? 'transparent' : undefined }}>
+                      {user.profileImage ? (
+                        <img 
+                          src={`http://localhost:5000/${user.profileImage}`} 
+                          alt={user.name}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '8px' }}
+                        />
+                      ) : (
+                        getInitials(user.name)
+                      )}
+                    </div>
                     <div className="citizen-meta">
                       <strong>{user.name}</strong>
                       <small>Verified Citizen</small>
@@ -136,7 +146,7 @@ const UserRegistry = () => {
             <div className="dossier-content">
               <div className="dossier-photo-frame">
                 {selectedUser.profileImage ? (
-                  <img src={selectedUser.profileImage} alt="Citizen" />
+                  <img src={`http://localhost:5000/${selectedUser.profileImage}`} alt="Citizen" />
                 ) : (
                   <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--accent-blue)', fontFamily: 'Outfit' }}>
                     {getInitials(selectedUser.name)}

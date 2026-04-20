@@ -5,6 +5,8 @@ import express from 'express';
 import cors from 'cors';
 import connectDB from './db.js';
 import authRoutes from './routes/authRoutes.js';
+import symbolRoutes from './routes/symbolRoutes.js';
+import electionRoutes from './routes/electionRoutes.js';
 
 console.log('[ GATEWAY ]: Security handshake initiated. URI Status:', process.env.MONGO_URI ? 'AUTHENTICATED' : 'NOT_FOUND');
 
@@ -20,6 +22,8 @@ app.use(express.json());
 app.use('/uploads', express.static('uploads'));
 connectDB();
 app.use('/api/auth', authRoutes);
+app.use('/api/symbols', symbolRoutes);
+app.use('/api/elections', electionRoutes);
 
 app.get('/', (req, res) => {
     res.send('Sovereign Voting API: ONLINE');

@@ -271,7 +271,7 @@
 }
 
 .btn-view-details:hover {
-  background: var(--accent-blue);
+  background: var(--accent-blue) !important;
   color: white;
   border-color: var(--accent-blue);
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);

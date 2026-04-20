@@ -139,8 +139,8 @@ const ForgotPassword = () => {
               {status.loading
                 ? 'PROCESSING...'
                 : step === 1
-                  ? 'AUTHORIZE_NODE'
-                  : 'ANCHOR_CREDENTIALS'}
+                  ? 'FORGOT PASSWORD'
+                  : 'RESET PASSWORD'}
               {step === 1 ? <ArrowForward className="fp-btn-icon" /> : <LockReset className="fp-btn-icon" />}
             </button>
           </form>

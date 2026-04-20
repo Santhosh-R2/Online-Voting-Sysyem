@@ -234,8 +234,8 @@ const Register = () => {
                </div>
             </div>
 
-            {activeTab === 'candidate' && (
-              <div className="verification-node-grid">
+            <div className="verification-node-grid">
+               {activeTab === 'candidate' && (
                  <div className="v-node-slot">
                     <label>POLICE_CLEARANCE</label>
                     <div className="v-node-preview">
@@ -244,19 +244,19 @@ const Register = () => {
                     <input type="file" id="police-upload" hidden onChange={(e) => handleFileChange(e, 'police')} accept="image/*,application/pdf" />
                     <label htmlFor="police-upload" className="v-btn-small">ATTACH_DOC</label>
                  </div>
-                 <div className="v-node-slot">
-                    <label>GOV_IDENTIFICATION</label>
-                    <div className="v-node-preview">
-                      {previews.govDoc ? <img src={previews.govDoc} alt="ID" /> : <UploadFile className="node-icon" />}
-                    </div>
-                    <input type="file" id="gov-upload" hidden onChange={(e) => handleFileChange(e, 'govDoc')} accept="image/*,application/pdf" />
-                    <label htmlFor="gov-upload" className="v-btn-small">ATTACH_DOC</label>
-                 </div>
-              </div>
-            )}
+               )}
+               <div className={`v-node-slot ${activeTab === 'user' ? 'full-width-node' : ''}`}>
+                  <label>GOV_IDENTIFICATION</label>
+                  <div className="v-node-preview">
+                    {previews.govDoc ? <img src={previews.govDoc} alt="ID" /> : <UploadFile className="node-icon" />}
+                  </div>
+                  <input type="file" id="gov-upload" hidden onChange={(e) => handleFileChange(e, 'govDoc')} accept="image/*,application/pdf" />
+                  <label htmlFor="gov-upload" className="v-btn-small">ATTACH_DOC</label>
+               </div>
+            </div>
 
             <button type="submit" className="register-submit-dispatch" disabled={status.loading}>
-              {status.loading ? 'INITIATING_ENROLLMENT...' : 'DISPATCH_NODE_INITIALIZATION'} <ArrowForward />
+              {status.loading ? 'REGISTERING...' : 'REGISTER'} <ArrowForward />
             </button>
           </form>
 

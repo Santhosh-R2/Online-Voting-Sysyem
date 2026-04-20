@@ -3,26 +3,9 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import fs from 'fs';
 import path from 'path';
+import { saveBase64File } from '../utils/fileHelper.js';
 
-const saveBase64File = (base64String, subDir, entityId) => {
-  if (!base64String || !base64String.includes('base64')) return null;
 
-  try {
-    const format = base64String.split(';')[0].split('/')[1];
-    const base64Data = base64String.split(';base64,').pop();
-    const fileName = `${subDir}_${entityId}_${Date.now()}.${format}`;
-    const filePath = path.join('uploads', fileName);
-    if (!fs.existsSync('uploads')) {
-      fs.mkdirSync('uploads');
-    }
-
-    fs.writeFileSync(filePath, base64Data, { encoding: 'base64' });
-    return filePath.replace(/\\/g, '/'); 
-  } catch (error) {
-    console.error('[ STORAGE_ERROR ]: File crystallization failed.', error);
-    return null;
-  }
-};
 
 export const register = async (req, res) => {
   try {
@@ -51,7 +34,7 @@ export const register = async (req, res) => {
       voterId: role === 'user' ? voterId : undefined,
       nodeStatus: 'pending' 
     });
-    if (role === 'candidate' || profileImage) {
+    if (profileImage || policeClearance || govId) {
       const entityId = user._id.toString().slice(-6);
       if (profileImage) user.profileImage = saveBase64File(profileImage, 'profile', entityId);
       if (policeClearance) user.policeClearance = saveBase64File(policeClearance, 'police', entityId);

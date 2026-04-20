@@ -116,7 +116,7 @@ const AdminLogin = () => {
             </div>
 
             <button type="submit" className="admin-submit-dispatch" disabled={status.loading}>
-              {status.loading ? 'INITIATING_SEQUENCE...' : 'EXECUTE_LOGIN_OVERRIDE'} <ArrowForward />
+              {status.loading ? 'LOGINING...' : 'LOGIN'} <ArrowForward />
             </button>
           </form>
 
