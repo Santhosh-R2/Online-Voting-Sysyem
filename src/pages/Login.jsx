@@ -29,11 +29,18 @@ const Login = () => {
     try {
       const data = await loginUser({ email, password });
       
-      localStorage.setItem('voterToken', data.token);
-      localStorage.setItem('voterProfile', JSON.stringify(data));
+      // Store session data
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data));
+      localStorage.setItem('userProfile', JSON.stringify(data));
 
-      console.log('[ SESSION ]: Initiation successful. Redirecting to home cluster.');
-      navigate('/');
+      console.log(`[ SESSION ]: Handshake successful. Role identified: ${data.role || 'user'}`);
+
+      if (data.role === 'candidate') {
+        navigate('/candidate/dashboard');
+      } else {
+        navigate('/voter/dashboard');
+      }
     } catch (err) {
       setStatus({ 
         loading: false, 

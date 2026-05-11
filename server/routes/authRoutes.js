@@ -8,8 +8,11 @@ import {
     getAllUsers,
     getCandidateRequests,
     getAllCandidates,
-    updateCandidateStatus
+    updateCandidateStatus,
+    getProfile,
+    updateProfile
 } from '../controllers/authController.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -22,5 +25,9 @@ router.post('/register', register);
 router.post('/login', login);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
+
+// PROTECTED_ROUTES
+router.get('/profile', protect, getProfile);
+router.patch('/update-profile', protect, updateProfile);
 
 export default router;

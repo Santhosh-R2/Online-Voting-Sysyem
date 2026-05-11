@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { getCandidateRequests, getAllCandidates, updateCandidateStatus } from '../../api/authApi';
 import './AdminCommon.css';
 
@@ -43,7 +44,7 @@ const CandidateRegistry = () => {
       setSelectedCandidate(null);
       await fetchData(); 
     } catch (err) {
-      alert(err.message || 'Authorization failed.');
+      toast.error(err.message || 'Authorization failed.');
     } finally {
       setActionPending(false);
     }

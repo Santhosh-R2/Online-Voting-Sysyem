@@ -79,3 +79,20 @@ export const updateCandidateStatus = async (id, status) => {
     throw error.response ? error.response.data : new Error('Institutional Authorization Failure');
   }
 };
+export const updateProfile = async (userData) => {
+  try {
+    const response = await axiosInstance.patch('/auth/update-profile', userData);
+    return response.data;
+  } catch (error) {
+    throw error.response ? error.response.data : new Error('Profile Synchronization Failure');
+  }
+};
+
+export const getProfile = async () => {
+  try {
+    const response = await axiosInstance.get('/auth/profile');
+    return response.data;
+  } catch (error) {
+    throw error.response ? error.response.data : new Error('Profile Retrieval Failure');
+  }
+};

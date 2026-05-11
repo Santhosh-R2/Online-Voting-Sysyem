@@ -16,7 +16,11 @@ const axiosInstance = axios.create({
 // Optional: Add Institutional Interceptors here for token authorization or logging
 axiosInstance.interceptors.request.use(
   (config) => {
-    // Logic to anchor security tokens to the record before dispatch
+    // Attempt to retrieve either a standard or administrative institutional token
+    const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     return config;
   },
   (error) => {

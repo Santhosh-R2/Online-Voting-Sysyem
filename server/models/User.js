@@ -26,7 +26,8 @@ const UserSchema = new mongoose.Schema({
   voterId: {
     type: String,
     unique: true,
-    sparse: true 
+    sparse: true,
+    trim: true
   },
   profileImage: {
     type: String, 
@@ -44,6 +45,18 @@ const UserSchema = new mongoose.Schema({
     type: String,
     enum: ['active', 'pending', 'revoked'],
     default: 'pending'
+  },
+  manifesto: {
+    type: String,
+    default: ''
+  },
+  experience: {
+    type: String,
+    default: ''
+  },
+  party: {
+    type: String,
+    default: ''
   },
   createdAt: {
     type: Date,

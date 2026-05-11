@@ -16,6 +16,7 @@ const UserRegistry = () => {
         const data = await getAllUsers();
         setUsers(data);
         setFilteredUsers(data);
+        console.log(data)
       } catch (err) {
         setError(err.message || 'Identity synchronization failed.');
       } finally {

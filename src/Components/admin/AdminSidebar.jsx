@@ -8,15 +8,18 @@ import Category from '@mui/icons-material/Category';
 import PostAdd from '@mui/icons-material/PostAdd';
 import Poll from '@mui/icons-material/Poll';
 import Close from '@mui/icons-material/Close';
+import Assignment from '@mui/icons-material/Assignment';
 
 const AdminSidebar = ({ isOpen, onClose }) => {
   const menuItems = [
     { name: 'Console', path: '/admin/dashboard', icon: <DashboardIcon /> },
     { name: 'Voter Registry', path: '/admin/view-users', icon: <Groups /> },
     { name: 'Candidate Ledger', path: '/admin/view-candidates', icon: <Badge /> },
+    { name: 'Application Portal', path: '/admin/applications', icon: <Assignment /> },
     { name: 'Symbol Dispatch', path: '/admin/add-symbols', icon: <Category /> },
     { name: 'Launch Session', path: '/admin/post-election', icon: <PostAdd /> },
     { name: 'Global Monitor', path: '/admin/view-elections', icon: <Poll /> },
+    { name: 'Support Center', path: '/admin/inquiries', icon: <Assignment /> },
   ];
 
   return (

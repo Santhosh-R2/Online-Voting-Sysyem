@@ -24,3 +24,16 @@ export const getAllElections = async () => {
         throw error.response ? error.response.data : new Error('Leger Synchronization Error');
     }
 };
+
+/**
+ * Publishes the results of an electoral session.
+ * @param {string} id Election ID.
+ */
+export const publishElectionResult = async (id) => {
+    try {
+        const response = await axiosInstance.patch(`/elections/${id}/publish-result`);
+        return response.data;
+    } catch (error) {
+        throw error.response ? error.response.data : new Error('Result Publication Failure');
+    }
+};

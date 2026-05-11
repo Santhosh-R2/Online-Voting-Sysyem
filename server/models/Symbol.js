@@ -10,6 +10,16 @@ const SymbolSchema = new mongoose.Schema({
   image: {
     type: String,
     required: [true, 'Symbol icon image is mandatory']
+  },
+  category: {
+    type: String,
+    enum: ['Independent', 'Party'],
+    default: 'Independent'
+  },
+  status: {
+    type: String,
+    enum: ['active', 'inactive'],
+    default: 'active'
   }
 }, {
   timestamps: true

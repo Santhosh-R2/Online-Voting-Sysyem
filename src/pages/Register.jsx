@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
 import './Register.css';
 import commandBg from '../assets/command-bg.png';
@@ -51,7 +52,22 @@ const Register = () => {
   };
 
   const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    
+    if (name === 'name') {
+      // Only allow alphabets and spaces
+      if (/^[A-Za-z\s]*$/.test(value)) {
+        setFormData({ ...formData, [name]: value });
+      }
+    } else if (name === 'voterId') {
+      // Enforce alphanumeric, convert to uppercase, limit to 10 chars max
+      const upperValue = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (upperValue.length <= 10) {
+        setFormData({ ...formData, [name]: upperValue });
+      }
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   const handleFileChange = async (e, type) => {
@@ -85,7 +101,7 @@ const Register = () => {
       await registerUser(payload);
       
       console.log(`[ ENROLLMENT ]: Node initialized for cluster [${activeTab.toUpperCase()}].`);
-      alert(`Sovereign enrollment complete. Redirecting to security gateway.`);
+      toast.success(`Sovereign enrollment complete. Redirecting to security gateway.`);
       navigate('/login');
     } catch (err) {
       setStatus({ 
@@ -198,25 +214,27 @@ const Register = () => {
                     placeholder="identity@governance.org" 
                     value={formData.email}
                     onChange={handleInputChange}
+                    pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
+                    title="Please enter a valid institutional email address (e.g., identity@governance.org)"
                     required 
                   />
                </div>
 
-               {activeTab === 'user' && (
-                 <div className="register-input-group">
-                    <label>Voter Identity Anchor (VID)</label>
-                    <input 
-                      type="text" 
-                      name="voterId"
-                      placeholder="VID-XXXXXXXXXXXX" 
-                      value={formData.voterId}
-                      onChange={handleInputChange}
-                      required 
-                    />
-                 </div>
-               )}
+               <div className="register-input-group">
+                  <label>Voter Identity Anchor (VID)</label>
+                  <input 
+                    type="text" 
+                    name="voterId"
+                    placeholder="ABC1234567" 
+                    value={formData.voterId}
+                    onChange={handleInputChange}
+                    pattern="^[A-Z]{3}[0-9]{7}$"
+                    title="Voter ID must be exactly 3 letters followed by 7 digits (e.g., ABC1234567)"
+                    required 
+                  />
+               </div>
 
-               <div className={`register-input-group ${activeTab === 'candidate' ? 'full-span' : ''}`}>
+               <div className="register-input-group">
                   <label>Security Access Key</label>
                   <div className="register-password-wrapper">
                     <input 

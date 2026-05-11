@@ -1,9 +1,19 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { submitContactMessage } from '../api/contactApi';
 import './Contact.css';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import voteImg from '../assets/vote.jpg';
 
 const Contact = () => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: ''
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   useEffect(() => {
     window.scrollTo(0, 0);
     const observer = new IntersectionObserver((entries) => {
@@ -16,9 +26,22 @@ const Contact = () => {
     return () => observer.disconnect();
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert("Transmission Received. Our institutional team will respond shortly.");
+    setIsSubmitting(true);
+    try {
+      await submitContactMessage(formData);
+      toast.success("Transmission Received. Our institutional team will respond shortly.");
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (error) {
+      toast.error(error.message || "Transmission Failure. Security protocol denied.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -44,21 +67,54 @@ const Contact = () => {
                <form className="liaison-form" onSubmit={handleSubmit}>
                   <div className="liaison-group">
                     <label>Identity Hash / Name</label>
-                    <input type="text" placeholder="Full Name or Institutional Body" required />
+                    <input 
+                      type="text" 
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="Full Name or Institutional Body" 
+                      required 
+                    />
                   </div>
                   
                   <div className="liaison-group">
                     <label>Return Destination / Email</label>
-                    <input type="email" placeholder="liaison@governance.org" required />
+                    <input 
+                      type="email" 
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="liaison@governance.org" 
+                      required 
+                    />
+                  </div>
+
+                  <div className="liaison-group full">
+                    <label>Inquiry Subject</label>
+                    <input 
+                      type="text" 
+                      name="subject"
+                      value={formData.subject}
+                      onChange={handleChange}
+                      placeholder="Transmission Purpose" 
+                      required 
+                    />
                   </div>
 
                   <div className="liaison-group full">
                     <label>Executive Brief / Message</label>
-                    <textarea rows="3" placeholder="Detail your transmission here..." required></textarea>
+                    <textarea 
+                      name="message"
+                      rows="3" 
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder="Detail your transmission here..." 
+                      required
+                    ></textarea>
                   </div>
 
-                  <button type="submit" className="liaison-dispatch-btn">
-                    DISPATCH TRANSMISSION <ArrowForward className="dispatch-icon" />
+                  <button type="submit" className="liaison-dispatch-btn" disabled={isSubmitting}>
+                    {isSubmitting ? 'DISPATCHING...' : 'DISPATCH TRANSMISSION'} <ArrowForward className="dispatch-icon" />
                   </button>
                </form>
             </div>
@@ -66,7 +122,7 @@ const Contact = () => {
             <div className="liaison-metadata">
                <span>[ ENCRYPTION: AES-256 ]</span>
                <span>[ CHANNEL: LIAISON_CH_09 ]</span>
-               <span>[ STATUS: PENDING_HANDSHAKE ]</span>
+               <span>[ STATUS: {isSubmitting ? 'TRANSMITTING...' : 'PENDING_HANDSHAKE'} ]</span>
             </div>
           </div>
 

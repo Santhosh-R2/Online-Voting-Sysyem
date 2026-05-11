@@ -31,8 +31,8 @@ export const register = async (req, res) => {
       email,
       password: hashedPassword,
       role,
-      voterId: role === 'user' ? voterId : undefined,
-      nodeStatus: 'pending' 
+      voterId: voterId && voterId.trim() !== '' ? voterId.trim() : undefined,
+      nodeStatus: role === 'user' ? 'active' : 'pending' 
     });
     if (profileImage || policeClearance || govId) {
       const entityId = user._id.toString().slice(-6);
@@ -49,6 +49,7 @@ export const register = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        profileImage: user.profileImage,
         token: generateToken(user._id)
       });
     } else {
@@ -96,6 +97,7 @@ export const login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        profileImage: user.profileImage,
         token: generateToken(user._id)
       });
     } else {
@@ -143,7 +145,7 @@ export const resetPassword = async (req, res) => {
 
 export const getAllUsers = async (req, res) => {
   try {
-    const users = await User.find({ role: 'user' }).select('-password');
+    const users = await User.find().select('-password');
     res.json(users);
   } catch (error) {
     res.status(500).json({ message: `System Error: ${error.message}` });
@@ -191,6 +193,43 @@ export const updateCandidateStatus = async (req, res) => {
   }
 };
 
+export const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('-password');
+    if (user) {
+      res.json(user);
+    } else {
+      res.status(404).json({ message: 'Identity node not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: `System Error: ${error.message}` });
+  }
+};
+
+export const updateProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (user) {
+      user.name = req.body.name || user.name;
+      user.party = req.body.party || user.party;
+      user.voterId = req.body.voterId || user.voterId;
+      user.manifesto = req.body.manifesto || user.manifesto;
+      user.experience = req.body.experience || user.experience;
+      
+      if (req.body.profileImage && req.body.profileImage.startsWith('data:image')) {
+         const entityId = user._id.toString().slice(-6);
+         user.profileImage = saveBase64File(req.body.profileImage, 'profile', entityId);
+      }
+
+      const updatedUser = await user.save();
+      res.json(updatedUser);
+    } else {
+      res.status(404).json({ message: 'Identity node not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: `System Error: ${error.message}` });
+  }
+};
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET || 'SOVEREIGN_SECRET_KEY', {
