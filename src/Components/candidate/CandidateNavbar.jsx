@@ -34,20 +34,27 @@ const CandidateNavbar = ({ isSidebarOpen, onToggleSidebar, onLogoutClick }) => {
       </div>
 
       <div className="command-right">
-        <div className="profile-anchor-pro">
-          <div className="profile-details-pro">
-            <span className="admin-name">{user.name || 'Candidate Node'}</span>
-            <div className="admin-clearance">
-              <span className="clearance-dot"></span>
-              <small>Institutional Access</small>
-            </div>
+        <div className="profile-anchor">
+          <div className="profile-details">
+            <span>{user.name || 'Candidate Node'}</span>
+            <small>Institutional Access</small>
           </div>
-          <div className="profile-avatar-pro">
-            <div className="avatar-inner">
+          <div className="profile-avatar">
+            <div style={{ 
+              width: '100%', 
+              height: '100%', 
+              background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              color: 'white', 
+              fontSize: '0.8rem', 
+              fontWeight: 'bold' 
+            }}>
               {getInitials(user.name)}
             </div>
           </div>
-          <button className="logout-trigger-pro" title="Terminate Session" onClick={onLogoutClick}>
+          <button className="logout-trigger" title="Terminate Session" onClick={onLogoutClick}>
             <PowerSettingsNewIcon />
           </button>
         </div>

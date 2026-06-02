@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   adminGetAllApplications, 
-  adminUpdateApplicationStatus,
-  adminRevokeApplication
+  adminUpdateApplicationStatus 
 } from '../../api/participationApi';
 import './AdminCommon.css';
 import CheckCircle from '@mui/icons-material/CheckCircle';
@@ -20,6 +19,10 @@ const CandidateApplications = () => {
 
   const getDocUrl = (path) => path ? `http://localhost:5000/${path}` : null;
 
+  useEffect(() => {
+    fetchApplications();
+  }, []);
+
   const fetchApplications = async () => {
     try {
       setLoading(true);
@@ -32,31 +35,15 @@ const CandidateApplications = () => {
     }
   };
 
-  useEffect(() => {
-    fetchApplications();
-  }, []);
-
   const handleStatusUpdate = async (id, status) => {
-    setProcessingId(id);
-    try {
-      await adminUpdateApplicationStatus(id, status);
-      fetchApplications();
-    } catch (err) {
-      setError(err.message || 'Institutional Handshake Failed');
-    } finally {
-      setProcessingId(null);
-    }
-  };
-
-  const handleRevoke = async (id) => {
-    if (!window.confirm('PROTOCOL_WARNING: Are you sure you want to permanently REVOKE and PURGE this candidacy record? This action is immutable.')) return;
+    if (!window.confirm(`Issue official institutional ${status.toUpperCase()} for this candidacy dossier?`)) return;
     
     setProcessingId(id);
     try {
-      await adminRevokeApplication(id);
-      fetchApplications();
+      await adminUpdateApplicationStatus(id, status);
+      await fetchApplications();
     } catch (err) {
-      setError(err.message || 'Institutional Purge Failure');
+      alert(err.message || 'Clearance Handshake Failure');
     } finally {
       setProcessingId(null);
     }
@@ -167,70 +154,24 @@ const CandidateApplications = () => {
                         </div>
                       </div>
 
-                      <div className="application-actions">
-                        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                          {app.applicationStatus === 'pending' && (
-                            <>
-                              <button 
-                                className="btn-approve"
-                                style={{ background: '#0f172a', color: 'white', border: '1px solid #0f172a', padding: '0.6rem 1rem', borderRadius: '10px', fontSize: '0.8rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
-                                disabled={processingId === app._id}
-                                onClick={() => handleStatusUpdate(app._id, 'approved')}
-                              >
-                                <CheckCircle fontSize="small" /> Approve
-                              </button>
-                              <button 
-                                className="btn-reject"
-                                style={{ background: '#f8fafc', color: '#64748b', border: '1px solid #e2e8f0', padding: '0.6rem 1rem', borderRadius: '10px', fontSize: '0.8rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
-                                disabled={processingId === app._id}
-                                onClick={() => handleStatusUpdate(app._id, 'rejected')}
-                              >
-                                <Cancel fontSize="small" /> Reject
-                              </button>
-                            </>
-                          )}
-                          
-                          {(() => {
-                            const now = new Date();
-                            now.setHours(0,0,0,0);
-                            let isPastWithdrawal = false;
-                            if (app.electionId?.withdrawalLastDate) {
-                              const deadline = new Date(app.electionId.withdrawalLastDate);
-                              deadline.setHours(0,0,0,0);
-                              isPastWithdrawal = now > deadline;
-                            }
-                            return (
-                              <button 
-                                className="btn-revoke"
-                                style={{ 
-                                  background: isPastWithdrawal ? '#f1f5f9' : '#fee2e2', 
-                                  color: isPastWithdrawal ? '#94a3b8' : '#ef4444', 
-                                  border: `1px solid ${isPastWithdrawal ? '#e2e8f0' : '#fecaca'}`,
-                                  padding: '0.6rem 1rem',
-                                  borderRadius: '10px',
-                                  fontSize: '0.8rem',
-                                  fontWeight: 700,
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '6px',
-                                  cursor: isPastWithdrawal ? 'not-allowed' : 'pointer',
-                                  transition: '0.2s',
-                                  flex: isPastWithdrawal ? '1' : 'none'
-                                }}
-                                disabled={processingId === app._id || isPastWithdrawal}
-                                onClick={() => handleRevoke(app._id)}
-                                title={isPastWithdrawal ? "Withdrawal period has closed" : "Purge candidacy record"}
-                              >
-                                {isPastWithdrawal ? (
-                                  <><Info fontSize="small" style={{ fontSize: '1rem' }} /> IMMUTABLE_RECORD</>
-                                ) : (
-                                  <><Cancel fontSize="small" style={{ fontSize: '1rem' }} /> Revoke</>
-                                )}
-                              </button>
-                            );
-                          })()}
+                      {app.applicationStatus === 'pending' && (
+                        <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
+                          <button 
+                            className="btn-view-details" 
+                            style={{ background: '#fef2f2', color: '#ef4444', borderColor: '#fee2e2', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                            onClick={() => handleStatusUpdate(app._id, 'rejected')}
+                          >
+                            <Cancel style={{ fontSize: '1.1rem' }} /> Reject
+                          </button>
+                          <button 
+                            className="btn-view-details" 
+                            style={{ background: '#0f172a', color: 'white', borderColor: '#0f172a', flex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                            onClick={() => handleStatusUpdate(app._id, 'approved')}
+                          >
+                            <CheckCircle style={{ fontSize: '1.1rem' }} /> Clear for Contest
+                          </button>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                 ))}

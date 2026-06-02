@@ -38,11 +38,3 @@ export const admin = (req, res, next) => {
     res.status(403).json({ message: 'Clearance Failure: Administrative privileges required' });
   }
 };
-
-export const candidate = (req, res, next) => {
-  if (req.user && req.user.role === 'candidate') {
-    next();
-  } else {
-    res.status(403).json({ message: 'Clearance Failure: Candidate privileges required' });
-  }
-};

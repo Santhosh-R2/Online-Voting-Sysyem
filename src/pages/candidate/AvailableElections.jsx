@@ -46,8 +46,6 @@ const AvailableElections = () => {
         getProfile(),
         getAllSymbols()
       ]);
-      console.log(electionsData);
-      
       setElections(electionsData);
       setMyApplications(myApps);
       setUser(profile);
@@ -475,91 +473,51 @@ const AvailableElections = () => {
                     </div>
                   )}
 
-                  {/* Nomination Window Check */}
-                  {(() => {
-                    const now = new Date();
-                    now.setHours(0,0,0,0);
-                    
-                    const start = selectedElection.nominationStartDate ? new Date(selectedElection.nominationStartDate) : null;
-                    const end = selectedElection.nominationEndDate ? new Date(selectedElection.nominationEndDate) : null;
-                    
-                    if (start) start.setHours(0,0,0,0);
-                    if (end) end.setHours(0,0,0,0);
-                    
-                    if (start && now < start) {
-                      return (
-                        <div style={{ padding: '1.2rem', background: '#fef3c7', borderRadius: '18px', border: '1px solid #fcd34d', display: 'flex', alignItems: 'center', gap: '1rem', color: '#92400e' }}>
-                          <Timeline style={{ fontSize: '1.5rem' }} />
-                          <div>
-                            <strong style={{ display: 'block', fontSize: '0.9rem' }}>NOMINATION_PENDING</strong>
-                            <span style={{ fontSize: '0.75rem' }}>Window opens on {start.toLocaleDateString()}.</span>
-                          </div>
-                        </div>
-                      );
-                    }
-                    
-                    if (end && now > end) {
-                      return (
-                        <div style={{ padding: '1.2rem', background: '#f1f5f9', borderRadius: '18px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '1rem', color: '#64748b' }}>
-                          <Security style={{ fontSize: '1.5rem' }} />
-                          <div>
-                            <strong style={{ display: 'block', fontSize: '0.9rem' }}>WINDOW_CLOSED</strong>
-                            <span style={{ fontSize: '0.75rem' }}>The legal nomination period has expired.</span>
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    // Original logic for declaration
-                    if (isApplied(selectedElection._id, selectedSegment.code || selectedSegment.number || selectedSegment.name)) {
-                      return (
-                        <div style={{ padding: '1.2rem', background: '#ecfdf5', borderRadius: '18px', border: '1px solid #6ee7b7', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                          <VerifiedUser style={{ color: 'var(--accent-emerald)', fontSize: '1.5rem' }} />
-                          <div>
-                            <strong style={{ display: 'block', color: '#065f46', fontSize: '0.9rem' }}>Candidacy Declared</strong>
-                            <span style={{ fontSize: '0.75rem', color: '#047857' }}>Your application for this division is pending review.</span>
-                          </div>
-                        </div>
-                      );
-                    } else if (confirmApply) {
-                      return (
-                        <div style={{ background: '#f8fafc', borderRadius: '20px', border: '1px solid #e2e8f0', overflow: 'hidden', animation: 'fadeIn 0.3s ease' }}>
-                          <div style={{ padding: '1.5rem', borderBottom: '1px solid #e2e8f0' }}>
-                            <h4 style={{ margin: '0 0 0.5rem', fontSize: '1rem', color: 'var(--text-main)' }}>Confirm Candidacy Declaration</h4>
-                            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.6' }}>
-                              You are about to declare candidacy for <strong style={{ color: 'var(--text-main)' }}>{selectedSegment.name}</strong> in <strong style={{ color: 'var(--text-main)' }}>{selectedElection.electionName}</strong>. This action will be recorded and sent for official review.
-                            </p>
-                          </div>
-                          <div style={{ padding: '1.2rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem' }}>
-                            <button
-                              onClick={() => setConfirmApply(false)}
-                              style={{ padding: '0.9rem', background: 'white', border: '1px solid #e2e8f0', borderRadius: '14px', fontWeight: 700, cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem' }}
-                            >
-                              Cancel
-                            </button>
-                            <button
-                              onClick={handleApply}
-                              disabled={applying}
-                              style={{ padding: '0.9rem', background: applying ? '#93c5fd' : '#2563eb', color: 'white', border: 'none', borderRadius: '14px', fontWeight: 800, cursor: applying ? 'not-allowed' : 'pointer', fontSize: '0.85rem', transition: '0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
-                            >
-                              {applying ? (
-                                <><span style={{ display: 'inline-block', width: '14px', height: '14px', border: '2px solid white', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }}></span> Processing...</>
-                              ) : 'Confirm Declaration'}
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    } else {
-                      return (
+                  {/* Already Applied */}
+                  {isApplied(selectedElection._id, selectedSegment.code || selectedSegment.number || selectedSegment.name) ? (
+                    <div style={{ padding: '1.2rem', background: '#ecfdf5', borderRadius: '18px', border: '1px solid #6ee7b7', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                      <VerifiedUser style={{ color: 'var(--accent-emerald)', fontSize: '1.5rem' }} />
+                      <div>
+                        <strong style={{ display: 'block', color: '#065f46', fontSize: '0.9rem' }}>Candidacy Declared</strong>
+                        <span style={{ fontSize: '0.75rem', color: '#047857' }}>Your application for this division is pending review.</span>
+                      </div>
+                    </div>
+                  ) : confirmApply ? (
+                    /* Confirmation Step */
+                    <div style={{ background: '#f8fafc', borderRadius: '20px', border: '1px solid #e2e8f0', overflow: 'hidden', animation: 'fadeIn 0.3s ease' }}>
+                      <div style={{ padding: '1.5rem', borderBottom: '1px solid #e2e8f0' }}>
+                        <h4 style={{ margin: '0 0 0.5rem', fontSize: '1rem', color: 'var(--text-main)' }}>Confirm Candidacy Declaration</h4>
+                        <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.6' }}>
+                          You are about to declare candidacy for <strong style={{ color: 'var(--text-main)' }}>{selectedSegment.name}</strong> in <strong style={{ color: 'var(--text-main)' }}>{selectedElection.electionName}</strong>. This action will be recorded and sent for official review.
+                        </p>
+                      </div>
+                      <div style={{ padding: '1.2rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem' }}>
                         <button
-                          onClick={() => setConfirmApply(true)}
-                          style={{ width: '100%', padding: '1.2rem', background: '#2563eb', color: 'white', border: 'none', borderRadius: '18px', fontWeight: 800, cursor: 'pointer', transition: '0.3s', fontSize: '0.95rem', letterSpacing: '0.3px' }}
+                          onClick={() => setConfirmApply(false)}
+                          style={{ padding: '0.9rem', background: 'white', border: '1px solid #e2e8f0', borderRadius: '14px', fontWeight: 700, cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem' }}
                         >
-                          Declare Candidacy in this Division
+                          Cancel
                         </button>
-                      );
-                    }
-                  })()}
+                        <button
+                          onClick={handleApply}
+                          disabled={applying}
+                          style={{ padding: '0.9rem', background: applying ? '#93c5fd' : '#2563eb', color: 'white', border: 'none', borderRadius: '14px', fontWeight: 800, cursor: applying ? 'not-allowed' : 'pointer', fontSize: '0.85rem', transition: '0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                        >
+                          {applying ? (
+                            <><span style={{ display: 'inline-block', width: '14px', height: '14px', border: '2px solid white', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }}></span> Processing...</>
+                          ) : 'Confirm Declaration'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Declare Button */
+                    <button
+                      onClick={() => setConfirmApply(true)}
+                      style={{ width: '100%', padding: '1.2rem', background: '#2563eb', color: 'white', border: 'none', borderRadius: '18px', fontWeight: 800, cursor: 'pointer', transition: '0.3s', fontSize: '0.95rem', letterSpacing: '0.3px' }}
+                    >
+                      Declare Candidacy in this Division
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="radar-waiting" style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
@@ -610,47 +568,13 @@ const AvailableElections = () => {
                   <span style={{ fontWeight: 700, color: '#ef4444', fontSize: '0.95rem' }}>{new Date(election.nominationEndDate).toLocaleDateString()}</span>
                 </div>
               </div>
-              {(() => {
-                const now = new Date();
-                now.setHours(0,0,0,0);
-                const start = election.nominationStartDate ? new Date(election.nominationStartDate) : null;
-                const end = election.nominationEndDate ? new Date(election.nominationEndDate) : null;
-                
-                if (start) start.setHours(0,0,0,0);
-                if (end) end.setHours(0,0,0,0);
-                
-                const isPending = start && now < start;
-                const isClosed = end && now > end;
-
-                return (
-                  <button 
-                    className="btn-sovereign-primary"
-                    onClick={() => !isPending && !isClosed && handleSelectElection(election)}
-                    style={{ 
-                      width: '100%', 
-                      padding: '1.2rem', 
-                      background: isClosed ? '#f1f5f9' : (isPending ? '#fff7ed' : '#0f172a'), 
-                      color: isClosed ? '#94a3b8' : (isPending ? '#9a3412' : 'white'), 
-                      border: 'none', 
-                      borderRadius: '20px', 
-                      fontWeight: 800, 
-                      cursor: (isPending || isClosed) ? 'not-allowed' : 'pointer', 
-                      transition: '0.3s', 
-                      fontSize: '1rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.75rem'
-                    }}
-                  >
-                    {isPending ? (
-                      <><Timeline style={{ fontSize: '1.2rem' }} /> WINDOW_PENDING</>
-                    ) : isClosed ? (
-                      <><Security style={{ fontSize: '1.2rem' }} /> WINDOW_CLOSED</>
-                    ) : 'Initiate Protocol Handshake'}
-                  </button>
-                );
-              })()}
+              <button 
+                className="btn-sovereign-primary"
+                onClick={() => handleSelectElection(election)}
+                style={{ width: '100%', padding: '1.2rem', background: '#0f172a', color: 'white', border: 'none', borderRadius: '20px', fontWeight: 800, cursor: 'pointer', transition: '0.3s', fontSize: '1rem' }}
+              >
+                Initiate Protocol Handshake
+              </button>
             </div>
           </div>
         )) : (

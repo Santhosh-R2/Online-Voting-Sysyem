@@ -59,28 +59,20 @@ export const applyForElectionSegment = async (req, res) => {
 
 export const getSegmentCandidates = async (req, res) => {
   try {
-    const { electionId, segmentCode, divisionName, segmentName } = req.query;
+    const { electionId, segmentCode, divisionName } = req.query;
     
-    const territoryFilters = [];
-    if (segmentCode) territoryFilters.push({ segmentCode });
-    if (divisionName) territoryFilters.push({ divisionName });
-    if (segmentName) territoryFilters.push({ segmentName });
-
+    // Contender Clearance Logic:
+    // 1. Show all 'approved' candidates
+    // 2. ALSO show the current user's OWN application (even if pending) so they see themselves
     const query = { 
       electionId,
-      $and: [
-        {
-          $or: [
-            { applicationStatus: 'approved' },
-            { candidateId: req.user?.id }
-          ]
-        }
+      $or: [
+        { applicationStatus: 'approved' },
+        { candidateId: req.user?.id }
       ]
     };
-
-    if (territoryFilters.length > 0) {
-      query.$and.push({ $or: territoryFilters });
-    }
+    if (segmentCode) query.segmentCode = segmentCode;
+    if (divisionName) query.divisionName = divisionName;
 
     const candidates = await ElectionCandidate.find(query)
       .populate('candidateId', 'name party profileImage manifesto experience')
@@ -151,41 +143,6 @@ export const updateApplicationStatus = async (req, res) => {
     }
 
     res.json({ message: `Institutional status updated to ${status.toUpperCase()}`, application });
-  } catch (error) {
-    res.status(500).json({ message: `System Error: ${error.message}` });
-  }
-};
-
-// Admin: Revoke and purge a candidacy dossier from the active registry
-export const revokeApplication = async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    // Check if the application exists and populate the election details
-    const application = await ElectionCandidate.findById(id).populate('electionId');
-    if (!application) {
-      return res.status(404).json({ message: 'Dossier not found in active registry' });
-    }
-
-    // Withdrawal Period Validation
-    const now = new Date();
-    now.setHours(0, 0, 0, 0); // Day-level audit
-    
-    const withdrawalDeadline = application.electionId?.withdrawalLastDate;
-    
-    if (withdrawalDeadline) {
-      const deadlineDate = new Date(withdrawalDeadline);
-      deadlineDate.setHours(0, 0, 0, 0);
-      
-      if (now > deadlineDate) {
-        return res.status(400).json({ 
-          message: 'Institutional Purge Denied: The legal withdrawal period for this election has closed. Candiacy records are now immutable.' 
-        });
-      }
-    }
-
-    await ElectionCandidate.findByIdAndDelete(id);
-    res.json({ message: 'Institutional candidacy record revoked and purged' });
   } catch (error) {
     res.status(500).json({ message: `System Error: ${error.message}` });
   }

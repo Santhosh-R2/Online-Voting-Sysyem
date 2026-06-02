@@ -4,8 +4,7 @@ import {
   getSegmentCandidates, 
   getCandidateApplications,
   getAllApplications,
-  updateApplicationStatus,
-  revokeApplication
+  updateApplicationStatus
 } from '../controllers/electionCandidateController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 
@@ -18,6 +17,5 @@ router.get('/my-applications', protect, getCandidateApplications);
 // Administrative Command Routes
 router.get('/admin/all', protect, admin, getAllApplications);
 router.patch('/admin/status/:id', protect, admin, updateApplicationStatus);
-router.delete('/admin/revoke/:id', protect, admin, revokeApplication);
 
 export default router;

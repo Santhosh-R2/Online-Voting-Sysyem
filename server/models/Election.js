@@ -34,9 +34,7 @@ const ElectionSchema = new mongoose.Schema({
   },
   district: {
     type: String,
-    required: function() {
-      return this.type !== 'Assembly';
-    },
+    required: [true, 'District identification is mandatory'],
     trim: true
   },
   parliamentaryConstituencyName: {
@@ -93,8 +91,6 @@ const ElectionSchema = new mongoose.Schema({
   countingDate: { type: Date },
   resultDeclarationDate: { type: Date },
   resultDate: { type: Date }, // Keep for legacy/utility
-  startTime: { type: Date },
-  endTime: { type: Date },
   status: {
     type: String,
     enum: ['upcoming', 'ongoing', 'completed'],
@@ -109,11 +105,7 @@ const ElectionSchema = new mongoose.Schema({
       enum: ['open', 'contested', 'resolved'],
       default: 'open'
     }
-  }],
-  isResultPublished: {
-    type: Boolean,
-    default: false
-  }
+  }]
 }, {
   timestamps: true
 });

@@ -45,12 +45,3 @@ export const adminUpdateApplicationStatus = async (id, status) => {
     throw error.response ? error.response.data : new Error('Clearance Authorization Failure');
   }
 };
-
-export const adminRevokeApplication = async (id) => {
-  try {
-    const response = await axiosInstance.delete(`/participation/admin/revoke/${id}`);
-    return response.data;
-  } catch (error) {
-    throw error.response ? error.response.data : new Error('Institutional Purge Failure');
-  }
-};

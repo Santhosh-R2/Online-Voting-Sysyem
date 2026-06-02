@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import toast from 'react-hot-toast';
 import { updateProfile, getProfile } from '../../api/authApi';
-import { getAllSymbols } from '../../api/symbolApi';
 import '../../pages/admin/AdminCommon.css';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import Edit from '@mui/icons-material/Edit';
@@ -13,14 +11,11 @@ const CandidateProfile = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [userData, setUserData] = useState(null);
-  const [symbols, setSymbols] = useState([]);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   
   const [profile, setProfile] = useState({
     name: '',
     email: '',
     party: '',
-    voterId: '',
     manifesto: '',
     experience: '',
     profileImage: ''
@@ -29,17 +24,12 @@ const CandidateProfile = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const [data, symbolList] = await Promise.all([
-          getProfile(),
-          getAllSymbols()
-        ]);
+        const data = await getProfile();
         setUserData(data);
-        setSymbols(symbolList);
         setProfile({
           name: data.name || '',
           email: data.email || '',
           party: data.party || '',
-          voterId: data.voterId || '',
           manifesto: data.manifesto || '',
           experience: data.experience || '',
           profileImage: data.profileImage || data.image || data.profilePhoto || ''
@@ -83,9 +73,9 @@ const CandidateProfile = () => {
         // Sync cache for navbar/sidebar consistency
         const cachedUser = JSON.parse(localStorage.getItem('user') || '{}');
         localStorage.setItem('user', JSON.stringify({ ...cachedUser, ...response }));
-        toast.success('Institutional Dossier Synchronized.');
+        alert('Institutional Dossier Synchronized.');
       } catch (err) {
-        toast.error(err.message || 'Synchronization Error: Protocol Denied.');
+        alert(err.message || 'Synchronization Error: Protocol Denied.');
       } finally {
         setIsUpdating(false);
       }
@@ -202,91 +192,27 @@ const CandidateProfile = () => {
                     style={{ paddingLeft: '1rem', height: '45px', opacity: 0.6, background: '#f8fafc' }}
                   />
                 </div>
-                <div className="dossier-item" style={{ position: 'relative' }}>
-                  <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '0.5rem', display: 'block', fontWeight: 700 }}>POLITICAL AFFILIATION</label>
-                  <div 
-                    className={`command-search-input ${!isEditing ? 'disabled' : ''}`}
-                    onClick={() => isEditing && setIsDropdownOpen(!isDropdownOpen)}
-                    style={{ 
-                      paddingLeft: '1rem', 
-                      height: '45px', 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      justifyContent: 'space-between', 
-                      cursor: isEditing ? 'pointer' : 'default',
-                      background: !isEditing ? '#f8fafc' : 'white',
-                      opacity: !isEditing ? 0.6 : 1,
-                      position: 'relative'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>
-                        {profile.party || 'Independent (Single Candidate per Division)'}
-                      </span>
-                    </div>
-                    {isEditing && (
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', transform: isDropdownOpen ? 'rotate(180deg)' : 'none', transition: '0.3s' }}>▼</span>
-                    )}
-                  </div>
-
-                  {isDropdownOpen && isEditing && (
-                    <div style={{ 
-                      position: 'absolute', 
-                      top: '100%', 
-                      left: 0, 
-                      right: 0, 
-                      background: 'white', 
-                      border: '1px solid #e2e8f0', 
-                      borderRadius: '12px', 
-                      marginTop: '8px', 
-                      zIndex: 1000, 
-                      boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)'
-                    }}>
-                      <div 
-                        className="dropdown-option"
-                        onClick={() => { setProfile(p => ({ ...p, party: 'Independent (Single Candidate per Division)' })); setIsDropdownOpen(false); }}
-                        style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer', borderBottom: '1px solid #f1f5f9' }}
-                      >
-                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Independent (Single Candidate per Division)</span>
-                      </div>
-                      <div 
-                        className="dropdown-option"
-                        onClick={() => { setProfile(p => ({ ...p, party: 'Institutional Party (Multi-Candidate Usage)' })); setIsDropdownOpen(false); }}
-                        style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }}
-                      >
-                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Institutional Party (Multi-Candidate Usage)</span>
-                      </div>
-                    </div>
-                  )}
-                  <style>{`
-                    .dropdown-option:hover { background: #f8fafc; }
-                    .dropdown-option:first-child { border-radius: 12px 12px 0 0; }
-                    .dropdown-option:last-child { border-radius: 0 0 12px 12px; }
-                  `}</style>
-                </div>
-
                 <div className="dossier-item">
-                  <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '0.5rem', display: 'block', fontWeight: 700 }}>VOTER ID</label>
+                  <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '0.5rem', display: 'block', fontWeight: 700 }}>POLITICAL AFFILIATION</label>
                   <input 
                     type="text" 
-                    name="voterId" 
+                    name="party" 
                     className="command-search-input" 
-                    value={profile.voterId} 
+                    value={profile.party} 
                     onChange={handleChange} 
                     disabled={!isEditing}
-                    placeholder="Electoral Voter ID"
-                    style={{ paddingLeft: '1rem', height: '45px', width: '100%' }}
+                    placeholder="e.g. Independent"
+                    style={{ paddingLeft: '1rem', height: '45px' }}
                   />
                 </div>
-
-                <div className="dossier-item" style={{ gridColumn: '1 / -1' }}>
+                <div className="dossier-item">
                   <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '0.5rem', display: 'block', fontWeight: 700 }}>CRYPTO_AUDIT_ID</label>
                   <input 
                     type="text" 
                     className="command-search-input" 
                     value={userData?._id ? userData._id.toUpperCase() : 'PENDING'} 
                     disabled 
-                    style={{ paddingLeft: '1rem', height: '45px', opacity: 0.6, background: '#f8fafc', fontFamily: 'monospace', fontSize: '0.75rem', width: '100%' }}
+                    style={{ paddingLeft: '1rem', height: '45px', opacity: 0.6, background: '#f8fafc', fontFamily: 'monospace', fontSize: '0.75rem' }}
                   />
                 </div>
               </div>
